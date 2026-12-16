@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mô tả 2 TBYT - Pilot</title>
+<meta name="claude:search" content="Trang xoay 360 độ hai máy đo SpO2 Masimo Radical-7 (dock RDS) và Nellcor N-600X, tập trung vào cổng dữ liệu phía sau. Người xem kéo để xoay mô hình 3D, bấm vào từng cổng để xem sơ đồ chân RS-232, RS-422, analog, nurse call, cắm thử cáp, tháo máy khỏi dock và nạp bộ ảnh chụp 360 thật. Nền xanh petrol, điểm nhấn vàng. Product spin viewer, port map, pinout.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+/* Petrol làm nền sân khấu ở cả hai theme, vàng chỉ dành cho đường dữ liệu */
+:root{color-scheme:light dark;--petrol:#0f3a40;--deep:#0a2a2f;--data:#ffd23f;--bg:light-dark(#ffffff,#0c1a1c);--ink:light-dark(#10262a,#e6efef);--soft:light-dark(#4a6064,#a3b7b9);--line:light-dark(#cfd9da,#29403f);--tint:light-dark(#eef4f2,#12282b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,dl,dd{margin:0}h1,h2,h3{line-height:1.15;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,34px);font-weight:600}
+button,input{font:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #4fb3ff;outline-offset:2px}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--petrol);color:#f3f8f7}
+.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between;padding-block:22px 16px}
+h1{font-size:clamp(26px,3vw,36px);font-weight:600}.nb{white-space:nowrap}
+.dev{display:flex;gap:4px;background:var(--deep);padding:4px;border-radius:10px}
+.dev button{min-height:44px;padding:6px 16px;border:0;border-radius:7px;background:none;color:#cfe0df;font-weight:500}
+.dev [aria-pressed=true]{background:#fff;color:#10262a}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 392px}
+.stage{position:relative;min-height:700px;background:radial-gradient(ellipse 75% 60% at 50% 48%,#2b6a70,#17494f 60%,#0f3a40);overflow:hidden}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;outline-offset:-4px}
+#view:active{cursor:grabbing}
+#photo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;pointer-events:none}
+#pins{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.hot{position:absolute;left:0;top:0;width:0;height:0}
+.hot i{position:absolute;left:-.5px;width:1px;background:#fff;opacity:.75}
+.hot button{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);left:0;height:30px;min-width:30px;padding:0 9px;border-radius:15px;border:0;background:#fff;color:#10262a;font-weight:600;font-size:14px;white-space:nowrap}
+.hot button::after{content:"";position:absolute;inset:-7px}
+.hot.data button{background:var(--data)}.hot.data i{background:var(--data);opacity:1}
+.hot.on button{box-shadow:0 0 0 3px #0a2a2f,0 0 0 5px #fff}
+.tools{position:absolute;left:14px;top:14px;display:flex;flex-wrap:wrap;gap:8px;max-width:calc(100% - 80px)}
+.tools button,.zoom button,.views button,.file{min-height:44px;border:1px solid #ffffff40;border-radius:9px;background:#0a2a2fd9;color:#f3f8f7;padding:6px 14px;font-size:14px;font-weight:500}
+.tools [aria-pressed=true]{background:var(--data);color:#10262a;border-color:var(--data)}
+.zoom{position:absolute;right:14px;top:14px;display:grid;gap:8px}.zoom button{width:44px;padding:0;font-size:20px}
+.msg{position:absolute;left:14px;right:14px;bottom:132px;text-align:center;font-size:14px;pointer-events:none}
+.msg span{display:inline-block;background:#0a2a2fe6;border-radius:8px;padding:7px 14px}
+.dial{position:absolute;inset:auto 0 0;padding:10px 20px 14px;background:#0a2a2fcc}
+.views{display:flex;gap:6px;justify-content:center;margin-bottom:4px}
+.views button{background:none;border-color:transparent;padding:4px 12px}
+.views .main{background:var(--data);color:#10262a;font-weight:600}
+.ring{display:grid;grid-template-columns:1fr 52px;gap:14px;align-items:center}
+.ring output{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+#ang{appearance:none;width:100%;height:44px;margin:0;background:none;cursor:ew-resize}
+#ang::-webkit-slider-runnable-track{height:16px;background:linear-gradient(90deg,transparent 41.6%,#ffd23f 41.6% 58.4%,transparent 58.4%) 0 100%/100% 4px no-repeat,repeating-linear-gradient(90deg,#ffffffa0 0 1px,transparent 1px 2.7778%)}
+#ang::-moz-range-track{height:16px;background:linear-gradient(90deg,transparent 41.6%,#ffd23f 41.6% 58.4%,transparent 58.4%) 0 100%/100% 4px no-repeat,repeating-linear-gradient(90deg,#ffffffa0 0 1px,transparent 1px 2.7778%)}
+#ang::-webkit-slider-thumb{appearance:none;width:12px;height:30px;margin-top:-7px;border-radius:4px;background:#fff;border:0}
+#ang::-moz-range-thumb{width:12px;height:30px;border-radius:4px;background:#fff;border:0}
+aside{background:var(--bg);color:var(--ink);padding:20px 22px 24px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.tabs button{min-height:44px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:9px;padding:4px 11px;font-size:14px}
+.tabs .d{border-color:#c99a00;font-weight:600}
+.tabs [aria-pressed=true]{background:#0f3a40;border-color:#0f3a40;color:#fff}
+.tabs .d[aria-pressed=true]{background:var(--data);color:#10262a;border-color:var(--data)}
+aside h2{font-size:24px}aside .kind{color:var(--soft);margin:4px 0 14px;font-size:15px}
+#conn svg{display:block;width:100%;height:auto;max-height:170px;margin-bottom:6px}
+#conn .p{cursor:pointer}
+#pinread{min-height:48px;font-size:15px;padding-block:4px 10px}
+.sig{list-style:none;padding:0;display:grid;gap:5px;font-size:14px}
+.sig li{display:grid;grid-template-columns:98px 1fr;gap:10px;align-items:baseline}
+.sig b{border-radius:5px;padding:1px 7px;color:#10262a;font-weight:600;text-align:center}
+.notes{padding-left:18px;margin-top:14px;font-size:15px;display:grid;gap:6px}
+@media(max-width:940px){.grid{grid-template-columns:minmax(0,1fr)}.stage{min-height:0;height:min(600px,78vh)}aside{padding-inline:max(16px,3vw)}}
+@media(max-width:560px){.dev{width:100%}.dev button{flex:1;padding-inline:6px}.views button{padding-inline:8px;font-size:13px}.tools button,.file{padding-inline:10px;font-size:13px}.stage{height:580px}}
+</style>
+<section class="hero">
+  <div class="wrap top">
+    <h1>Cổng dữ liệu của <span class="nb">Radical-7</span> và <span class="nb">N-600X</span></h1>
+    <div class="dev" role="group" aria-label="Chọn thiết bị">
+      <button id="d-m" aria-pressed="true">Masimo Radical-7</button>
+      <button id="d-n" aria-pressed="false">Nellcor N-600X</button>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="stage" id="stage">
+      <canvas id="view" tabindex="0" aria-label="Mô hình 3D. Kéo hoặc dùng phím mũi tên để xoay."></canvas>
+      <img id="photo" alt="Ảnh chụp thiết bị theo góc xoay" hidden>
+      <div id="pins"></div>
+      <div class="tools">
+        <button id="t-auto" aria-pressed="false">Tự xoay</button>
+        <button id="t-cable" aria-pressed="false">Cắm cáp data</button>
+        <button id="t-dock" aria-pressed="false">Tháo khỏi dock</button>
+        <button id="t-rds" aria-pressed="false">Xem dock RDS-3</button>
+        <button id="t-photo">Nạp ảnh chụp thật</button>
+        <input id="files" type="file" accept="image/*" multiple hidden>
+      </div>
+      <div class="zoom"><button id="z-in" aria-label="Phóng to">+</button><button id="z-out" aria-label="Thu nhỏ">−</button></div>
+      <div class="msg" aria-live="polite"><span id="msg">Đang dựng mô hình 3D…</span></div>
+      <div class="dial">
+        <div class="views">
+          <button data-a="0">Trước</button><button data-a="90">Phải</button><button data-a="180">Sau</button><button data-a="270">Trái</button>
+          <button class="main" id="v-data">Cổng data</button>
+        </div>
+        <div class="ring"><input id="ang" type="range" min="0" max="359" value="180" aria-label="Góc xoay, vùng vàng là mặt sau có cổng data"><output id="deg">180°</output></div>
+      </div>
+    </div>
+    <aside>
+      <div class="tabs" id="tabs"></div>
+      <h2 id="p-name"></h2><p class="kind" id="p-kind"></p>
+      <div id="conn"></div><p id="pinread" aria-live="polite"></p>
+      <ul class="sig" id="sig"></ul>
+      <ul class="notes" id="notes"></ul>
+    </aside>
+  </div>
+</section>
+
+<style>
+.band{padding-block:clamp(36px,5vw,64px)}
+.lead{max-width:68ch;color:var(--soft);margin-top:8px}
+.wires{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 36px;margin-top:28px}
+.wires h3{font-size:18px;font-weight:600;margin-bottom:12px}
+.w{display:grid;grid-template-columns:minmax(84px,auto) 1fr minmax(84px,auto);align-items:center;gap:8px;min-height:40px;font-size:14px}
+.w b{font-weight:600;padding:5px 9px;border-radius:6px;background:var(--petrol);color:#fff;text-align:center}
+.w span{height:4px;border-radius:2px;position:relative}
+.w span::after{content:"";position:absolute;top:-5px;border:7px solid transparent}
+.w.r span::after{right:-5px;border-left-color:var(--c);border-right:0}.w.l span::after{left:-5px;border-right-color:var(--c);border-left:0}
+.w.g span::after{display:none}
+.wires p{font-size:15px;margin-top:10px;color:var(--soft)}
+@media(max-width:900px){.wires{grid-template-columns:minmax(0,1fr);max-width:520px}}
+</style>
+<section class="band"><div class="wrap">
+  <h2>Đấu cáp về gateway: TXD của máy phải vào RXD</h2>
+  <p class="lead">Đầu gateway là cổng DB-9 chuẩn máy tính (chân 2 nhận, chân 3 phát). Hai sơ đồ RS-232 dưới đây là kiểu null-modem.</p>
+  <div class="wires" id="wires"></div>
+</div></section>
+
+<style>
+.set{background:var(--tint)}
+table{width:100%;border-collapse:collapse;margin-top:24px;font-size:16px}
+th,td{text-align:left;vertical-align:top;padding:12px 18px 12px 0;border-top:1px solid var(--line)}
+thead th{border:0;font-weight:600;font-size:18px}tbody th{font-weight:500;color:var(--soft);width:22%}td{width:39%}
+@media(max-width:600px){table{font-size:14px}th,td{padding-right:10px}tbody th{width:26%}td{width:37%}}
+</style>
+<section class="band set"><div class="wrap">
+  <h2>Thông số serial để khai báo trên gateway</h2>
+  <table><thead><tr><th></th><th>Radical-7 + RDS</th><th>N-600X</th></tr></thead><tbody id="rows"></tbody></table>
+</div></section>
+
+<style>
+.chk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 48px;margin-top:26px}
+.chk h3{font-size:18px;font-weight:600;margin-bottom:6px}.chk p{font-size:16px;max-width:62ch}
+footer{background:var(--deep);color:#cfe0df;font-size:14px;padding-block:28px}
+footer p+p{margin-top:8px}footer a{color:#fff}
+@media(max-width:760px){.chk{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band"><div class="wrap">
+  <h2>Sáu điểm phải kiểm trên máy thật trước khi POC</h2>
+  <div class="chk">
+    <div><h3>Radical-7: tự chọn ASCII, đừng tin mặc định</h3><p>Cùng một tài liệu ghi hai giá trị mặc định: trang 128 ghi ASCII 1, trang 88 ghi IAP hoặc ASCII 2L tùy dock. Vào Device Output, chọn giao thức serial bằng tay rồi mới bắt dữ liệu.</p></div>
+    <div><h3>Radical-7: đo chiều TXD trước khi hàn cáp</h3><p>Tài liệu ghi chân 2 nhận, chân 3 phát nhưng không nói rõ nhìn từ phía nào. Đo điện áp so với chân 5 khi đường truyền nghỉ: chân có mức âm ổn định (khoảng −5 đến −9 V) là chân máy đang phát.</p></div>
+    <div><h3>N-600X: cài đặt mất khi tắt máy</h3><p>Baud và giao thức chỉ giữ đến lần tắt nguồn kế tiếp, trừ khi lưu thành institutional default. Lưu mặc định sẽ ghi lại mọi cài đặt hiện có, gồm cả ngưỡng báo động, nên cần khoa lâm sàng duyệt.</p></div>
+    <div><h3>N-600X: nurse call đảo trạng thái khi tắt nguồn</h3><p>Máy tắt thì chân 7 đóng và chân 8 mở, giống hệt lúc có báo động. Gateway phải đối chiếu với luồng ASCII để tách “mất nguồn” khỏi “báo động bệnh nhân”.</p></div>
+    <div><h3>An toàn điện của cả hệ thống</h3><p>Masimo yêu cầu thiết bị nối vào cổng serial đạt IEC 60950. Khi ghép thành hệ thống ME, đánh giá lại dòng rò theo IEC 60601-1. Nên dùng bộ chuyển RS-232 có cách ly quang.</p></div>
+    <div><h3>Đúng phiên bản máy tại khoa</h3><p>Trang sản phẩm tham chiếu đặt tên N-600 nhưng dùng ảnh N-600X. Sơ đồ ở đây theo tài liệu dịch vụ N-600X. Đọc nhãn mặt sau và phiên bản phần mềm từng máy trước khi chốt cáp.</p></div>
+  </div>
+</div></section>
+<footer><div class="wrap">
+  <p>Nguồn: <a href="https://techdocs.masimo.com/globalassets/techdocs/pdf/lab-5475l_master.pdf">Radical-7 Operator’s Manual, LAB-5475L</a> (trang 35–37, 88–89, 128–130) · <a href="https://usme.com/wp-content/uploads/2022/06/Nellcor-PuritanBennett_N600x_Users-Manual.pdf">N-600x Service Manual, 10006679B</a> (mặt trước, mặt sau, Bảng 21, Hình 16–17) · Ảnh tham chiếu: <a href="https://www.somatechnology.com/pulse-oximeters/nellcor-n-600/">Soma Tech</a>, <a href="https://www.a1medtech.com/Masimo-Rainbow-Radical-7-Pulse-Oximeter_p_583.html">A1 MedTech</a></p>
+  <p>Dựng mô tả <a href="https://htsolutiontech.github.io/AIConsulting/" target="_blank">Mr Thương Agentic AI</a></p>
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+/* ---------- DỮ LIỆU CỔNG: sửa tại đây khi áp dụng cho máy khác ---------- */
+const COL={r232:'#ffd23f',r422:'#62bdff',gnd:'#b4bfc1',ana:'#8fdc9f',nc:'#ff8f80',pwr:'#ffb46b',none:'#5d696b'};
+const D9={rows:[[6,7,8,9],[1,2,3,4,5]],w:1.68},H15={rows:[[11,12,13,14,15],[6,7,8,9,10],[1,2,3,4,5]],w:1.68},D15={rows:[[9,10,11,12,13,14,15],[1,2,3,4,5,6,7,8]],w:2.5};
+const DEV={
+m:{name:'Radical-7',data:'serial',ports:{
+ serial:{n:1,t:'Serial Output',k:'DB-9 cái, RS-232C. Đây là cổng lấy dữ liệu.',data:1,conn:D9,
+  pins:{2:['r232','RXD: nhận dữ liệu, ±9 V (tối thiểu ±5 V)'],3:['r232','TXD: phát dữ liệu, ±9 V (tối thiểu ±5 V)'],5:['gnd','Mass tín hiệu']},
+  sig:[['r232','3','TXD, máy phát dữ liệu'],['r232','2','RXD, máy nhận lệnh'],['gnd','5','Mass tín hiệu'],['none','1, 4, 6–9','Không nối']],
+  notes:['Chỉ hoạt động khi máy cầm tay đã gắn đúng vào dock.','Gửi một gói dữ liệu mỗi giây.','Cáp serial cần có lõi ferrite.','Có trên cả RDS-1 và RDS-3.']},
+ analog:{n:3,t:'Analog / Nurse Call',k:'DB-15 mật độ cao, cái. Tín hiệu tương tự và rơ-le.',conn:H15,
+  pins:{1:['pwr','+5 V, tối đa 60 mA'],6:['nc','Nurse call thường mở'],7:['nc','Nurse call thường đóng'],9:['ana','Analog 1, mặc định SpO₂ 0–100%'],12:['nc','Nurse call chân chung'],15:['ana','Analog 2, mặc định nhịp mạch'],...Object.fromEntries([2,3,4,5,8,10,11,13,14].map(i=>[i,['gnd','Mass']]))},
+  sig:[['ana','9, 15','Analog 1 và 2, khoảng 0–1 V'],['nc','6, 7, 12','Thường mở, thường đóng, chung'],['pwr','1','+5 V, tối đa 60 mA'],['gnd','còn lại','Mass']],
+  notes:['Rơ-le chịu tối đa 100 V, 100 mA.','Dùng khi chỉ cần báo động hoặc sóng tương tự; số liệu đầy đủ lấy ở cổng Serial.']},
+ satshare:{n:5,t:'SatShare',k:'Chỉ có trên RDS-1. Nối sang ngõ SpO₂ của monitor đa thông số.',conn:{...D15,blank:1},pins:{},sig:[],
+  notes:['Không phải cổng serial. Tài liệu vận hành không công bố sơ đồ chân.','Cắm nhầm cáp DB-15 của máy khác vào đây là lỗi dễ gặp: luôn đối chiếu vị trí ngoài cùng, phía trên ổ nguồn.']},
+ ground:{n:2,t:'Cọc đẳng thế',k:'Nối đẳng thế giữa các thiết bị y tế.',sig:[],notes:['Dùng theo IEC 60601-1 để giảm chênh lệch điện thế đất giữa máy và gateway.']},
+ power:{n:4,t:'Nguồn AC',k:'100–240 VAC, 47–63 Hz, 55 VA.',sig:[],notes:['Hai cầu chì 5×20 mm, 2 A, loại chậm.','Cắm nguồn liên tục khi theo dõi: pin máy cầm tay khoảng 4 giờ.']},
+ sensor:{n:'S',t:'Cáp bệnh nhân',k:'Trên máy cầm tay, mặt trước. Ngõ vào của cảm biến.',sig:[],notes:['Đây là ngõ vào tín hiệu bệnh nhân, không lấy dữ liệu ra ở đây.']}}},
+n:{name:'N-600X',data:'data',ports:{
+ data:{n:3,t:'Data Port',k:'DB-15 cái, RS-232 và RS-422 trên cùng một cổng.',data:1,conn:D15,
+  pins:{1:['r422','RXD+: RS-422 nhận dương'],2:['r232','RXD_232: RS-232 nhận'],3:['r232','TXD_232: RS-232 phát'],4:['r422','TXD+: RS-422 phát dương'],5:['gnd','Mass tín hiệu, cách ly với đất'],6:['ana','Analog SpO₂'],7:['nc','Nurse call thường mở'],8:['nc','Nurse call thường đóng'],9:['r422','RXD−: RS-422 nhận âm'],10:['gnd','Mass tín hiệu, cách ly với đất'],11:['nc','Nurse call mức RS-232'],12:['r422','TXD−: RS-422 phát âm'],13:['ana','Analog nhịp mạch'],14:['ana','Analog sóng pleth'],15:['nc','Nurse call chân chung']},
+  sig:[['r232','3, 2, 5','TXD, RXD, mass. Tối đa 25 ft (khoảng 7,6 m)'],['r422','4, 12 / 1, 9','Phát ± / nhận ±. Tối đa 4000 ft (khoảng 1,2 km)'],['ana','6, 13, 14','SpO₂, nhịp mạch, pleth'],['nc','7, 8, 15, 11','Rơ-le và mức RS-232'],['gnd','5, 10','Mass cách ly với đất']],
+  notes:['ASCII: một dòng mỗi 2 giây gồm thời gian, %SpO₂, BPM, PA và mã trạng thái.','Cáp phải có vỏ chống nhiễu, kẹp đủ 360° quanh vỏ kim loại đầu nối.','Đầu cái được suy từ thứ tự đánh số và loại chân dùng cho cáp trong tài liệu.']},
+ ground:{n:1,t:'Cọc đẳng thế',k:'Nối đẳng thế giữa các thiết bị y tế.',sig:[],notes:['Nối chung thanh đẳng thế với gateway khi đặt cùng giường bệnh.']},
+ power:{n:2,t:'Nguồn AC',k:'100–120 hoặc 220–240 VAC, 30 VA.',sig:[],notes:['Nurse call mức RS-232 ở chân 11 chỉ có khi máy chạy điện lưới.']},
+ fuse:{n:4,t:'Hộp cầu chì',k:'Hai cầu chì 0,5 A, 250 V, loại chậm, 5×20 mm.',sig:[],notes:['Rút dây nguồn trước khi thay.']},
+ volt:{n:5,t:'Chọn điện áp',k:'Công tắc chọn dải 100–120 V hoặc 220–240 V.',sig:[],notes:['Tại Việt Nam phải đặt ở dải 220–240 V. Kiểm tra kỹ với máy nhập đã qua sử dụng từ Mỹ.']},
+ sensor:{n:'S',t:'Cổng SpO₂',k:'Mặt trước, bên trái. Ngõ vào của cảm biến OxiMax.',sig:[],notes:['Đây là ngõ vào tín hiệu bệnh nhân, không lấy dữ liệu ra ở đây.']}}}};
+const WIRES=[
+ ['Radical-7, RS-232',[['3 TXD','r','2 RXD','r232'],['2 RXD','l','3 TXD','r232'],['5 mass','g','5 mass','gnd']],'Dùng cáp có lõi ferrite. Đo xác nhận chiều chân 2 và 3 trước.'],
+ ['N-600X, RS-232',[['3 TXD','r','2 RXD','r232'],['2 RXD','l','3 TXD','r232'],['5 mass','g','5 mass','gnd']],'Tài liệu yêu cầu null-modem khi nối máy tính.'],
+ ['N-600X, RS-422 đi xa',[['4 TXD+','r','RX+','r422'],['12 TXD−','r','RX−','r422'],['1 RXD+','l','TX+','r422'],['9 RXD−','l','TX−','r422'],['5 mass','g','mass','gnd']],'Gắn điện trở 120 Ω, 1/2 W giữa chân 1 và 9, ở đầu cáp cắm vào máy.']];
+const ROWS=[['Baud','9600 mặc định. Một số dock cho chọn 19200, 28800, 38400, 57600','9600 mặc định. Chọn được 2400, 9600, 19200'],['Khung','8 bit, không parity, 1 stop','8 bit, không parity, 1 stop'],['Bắt tay','Không','XON/XOFF. Luồng dừng thì gửi Ctrl-Q'],['Chu kỳ','1 giây','2 giây'],['Giao thức text','ASCII 1 hoặc ASCII 2L','ASCII'],['Giao thức khác','IAP, IntelliBridge, HP VueLink, SpaceLabs Flexport','OXINET, CLINICAL, GRAPH, PHILIPS, SPACELBS, MARQ, DATEX'],['Đường vào menu','Device Output → Serial','SETUP → NEXT hai lần → COMM → SELECT'],['Kích thước','26,7 × 8,9 × 19,5 cm, 1,76 kg (kèm dock)','26,4 × 8,4 × 17,3 cm, 2,6 kg']];
+$('wires').innerHTML=WIRES.map(([t,r,p])=>`<div><h3>${t}</h3>${r.map(([a,d,b,c])=>`<div class="w ${d}" style="--c:light-dark(${{r232:'#d39f00',r422:'#1f86d1',gnd:'#7d8a8c'}[c]},${COL[c]})"><b>${a}</b><span style="background:var(--c)"></span><b>${b}</b></div>`).join('')}<p>${p}</p></div>`).join('');
+$('rows').innerHTML=ROWS.map(r=>`<tr><th scope="row">${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+
+/* ---------- TRẠNG THÁI ---------- */
+const S={dev:'m',port:'serial',auto:false,cable:false,undock:false,rds3:false,photos:{m:null,n:null}};
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const cur={a:0,p:.3,r:1.1,x:0,y:0,z:0,plug:0,und:0},to={...cur};
+let wake=()=>{},place=()=>{},ready=false;
+
+/* Vị trí chân trong connector (cm), nhìn từ phía sau máy: hàng rộng nằm dưới */
+function layout(c){const out=[],hd=c.rows.length===3,dx=hd?.229:.277,dy=hd?.198:.284;
+ c.rows.forEach((row,i)=>row.forEach((n,j)=>out.push({n,x:(j-(row.length-1)/2)*dx+(hd&&i===1?-.11:hd?.02:0),y:((c.rows.length-1)/2-i)*dy})));return out}
+function drawConn(p){
+ if(!p.conn){$('conn').innerHTML='';$('pinread').textContent='';return}
+ const c=p.conn,W=c.w*100+26,H=112,cx=W/2,cy=H/2,w=c.w*50,h=47,k=9;
+ const d=`M${cx-w+k} ${cy-h}H${cx+w-k}Q${cx+w-k+6} ${cy-h} ${cx+w-k+7} ${cy-h+8}L${cx+w+4} ${cy+h-10}Q${cx+w+4} ${cy+h} ${cx+w-6} ${cy+h}H${cx-w+6}Q${cx-w-4} ${cy+h} ${cx-w-4} ${cy+h-10}L${cx-w+k-7} ${cy-h+8}Q${cx-w+k-6} ${cy-h} ${cx-w+k} ${cy-h}Z`;
+ const hd=c.rows.length===3,R=hd?9.2:11.6,sy=hd?1.4:1.45;
+ $('conn').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Sơ đồ chân nhìn từ phía sau máy"><path d="${d}" fill="#15191a" stroke="#9aa7a9" stroke-width="2.5"/>${layout(c).map(q=>{const s=p.pins[q.n],f=c.blank?'#3a4446':s?COL[s[0]]:COL.none;
+  return `<g class="p" data-n="${q.n}"><circle cx="${cx+q.x*100}" cy="${cy-q.y*100*sy}" r="${R}" fill="${f}"/>${c.blank?'':`<text x="${cx+q.x*100}" y="${cy-q.y*100*sy+4}" text-anchor="middle" font-size="${hd?9.5:11.5}" font-weight="600" fill="${s?'#10262a':'#dfe7e8'}">${q.n}</text>`}</g>`}).join('')}</svg>`;
+ $('pinread').textContent=c.blank?'':'Nhìn từ phía sau máy. Bấm hoặc rê vào từng chân để đọc tín hiệu.';
+ const rd=e=>{const g=e.target.closest('.p');if(!g||c.blank)return;const n=g.dataset.n,s=p.pins[n];$('pinread').textContent=`Chân ${n}. ${s?s[1]:'Không nối'}`};
+ $('conn').onpointerover=$('conn').onclick=rd;
+}
+function panel(){
+ const D=DEV[S.dev],P=D.ports,p=P[S.port];
+ $('tabs').innerHTML=Object.entries(P).filter(([k])=>!(S.rds3&&S.dev==='m'&&k==='satshare')).sort((a,b)=>(b[1].data||0)-(a[1].data||0)).map(([k,v])=>`<button data-k="${k}" class="${v.data?'d':''}" aria-pressed="${k===S.port}">${v.n}. ${v.t}</button>`).join('');
+ $('p-name').textContent=p.t;$('p-kind').textContent=p.k;drawConn(p);
+ $('sig').innerHTML=p.sig.map(s=>`<li><b style="background:${s[0]==='none'?'#b4bfc1':COL[s[0]]}">${s[1]}</b><span>${s[2]}</span></li>`).join('');
+ $('notes').innerHTML=p.notes.map(n=>`<li>${n}</li>`).join('');
+}
+function say(){
+ let t=S.seen?'':'Kéo để xoay. Vùng vàng trên thước là mặt sau có cổng data.';
+ if(S.photos[S.dev])t=`Đang xem ${S.photos[S.dev].length} ảnh chụp thật. Kéo để xoay.`;
+ else if(S.dev==='m'&&S.undock)t='Đã tháo khỏi dock: cổng serial ngừng phát dữ liệu.';
+ else if(S.cable)t=S.dev==='m'?'Cáp DB-9 đã cắm vào Serial Output, cổng số 1.':'Cáp DB-15 đã cắm vào Data Port, cổng số 3.';
+ $('msg').textContent=t;$('msg').hidden=!t;
+}
+function ui(){
+ for(const k of['m','n'])$('d-'+k).setAttribute('aria-pressed',S.dev===k);
+ $('t-auto').setAttribute('aria-pressed',S.auto);$('t-cable').setAttribute('aria-pressed',S.cable);
+ $('t-dock').setAttribute('aria-pressed',S.undock);$('t-rds').setAttribute('aria-pressed',S.rds3);
+ const ph=S.photos[S.dev],m=S.dev==='m';
+ $('t-dock').hidden=$('t-rds').hidden=!m||!!ph;$('t-cable').hidden=!!ph;
+ $('photo').hidden=!ph;$('pins').hidden=!!ph;$('t-photo').textContent=ph?'Về mô hình 3D':'Nạp ảnh chụp thật';
+ if(ready)say();
+}
+
+/* ---------- ĐIỀU KHIỂN GÓC ---------- */
+const near=a=>{const k=((a-cur.a)%360+540)%360-180;return cur.a+k};
+function whole(a){Object.assign(to,{a:near(a),p:.26,r:1,x:0,y:0,z:0});wake()}
+function goPort(k,zoom=true){S.seen=true;S.port=k;panel();S.auto=false;ui();place(k,zoom);wake()}
+function pick(d){S.dev=d;S.port=DEV[d].data;S.auto=false;S.cable=false;S.undock=false;to.plug=to.und=0;panel();ui();whole(200);place(null)}
+$('d-m').onclick=()=>pick('m');$('d-n').onclick=()=>pick('n');
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)goPort(b.dataset.k)};
+document.querySelector('.views').onclick=e=>{const a=e.target.dataset.a;S.auto=false;ui();if(a!==undefined)whole(+a);else if(e.target.id==='v-data')goPort(DEV[S.dev].data)};
+$('ang').oninput=e=>{S.auto=false;ui();const a=near(+e.target.value);to.a=cur.a=a;wake()};
+$('t-auto').onclick=()=>{S.auto=!S.auto;if(S.auto)Object.assign(to,{p:.26,r:1,x:0,y:0,z:0});ui();wake()};
+$('t-cable').onclick=()=>{S.cable=!S.cable;to.plug=S.cable?1:0;ui();Object.assign(to,{a:near(207),p:.36,r:.8,x:0,y:0,z:-4});S.auto=false;wake()};
+$('t-dock').onclick=()=>{S.undock=!S.undock;to.und=S.undock?1:0;ui();Object.assign(to,{a:near(S.undock?62:0),p:.3,r:1.12,x:0,y:0,z:S.undock?3:0});S.auto=false;wake()};
+$('t-rds').onclick=()=>{S.rds3=!S.rds3;if(S.port==='satshare')S.port='serial';$('t-rds').textContent=S.rds3?'Xem dock RDS-1':'Xem dock RDS-3';panel();ui();whole(180);place(null)};
+const zoom=f=>{to.r=Math.min(1.5,Math.max(.2,to.r*f));wake()};
+$('z-in').onclick=()=>zoom(.8);$('z-out').onclick=()=>zoom(1.25);
+const V=$('view'),pts=new Map();let pinch=0;
+V.onpointerdown=e=>{S.seen=true;V.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);S.auto=false;ui()};
+V.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];pts.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom(pinch/d);pinch=d;return}
+ const k=Math.min(1,to.r);to.a-=dx*.45*k;to.p=Math.min(1.35,Math.max(-.25,to.p+dy*.006*k));wake()};
+V.onpointerup=V.onpointercancel=e=>{pts.delete(e.pointerId);pinch=0};
+V.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();zoom(Math.exp(e.deltaY*.004))}},{passive:false});
+V.onkeydown=e=>{const m={ArrowLeft:()=>to.a-=15,ArrowRight:()=>to.a+=15,ArrowUp:()=>to.p=Math.min(1.35,to.p+.12),ArrowDown:()=>to.p=Math.max(-.25,to.p-.12),'+':()=>zoom(.8),'=':()=>zoom(.8),'-':()=>zoom(1.25)}[e.key];if(m){e.preventDefault();S.auto=false;ui();m();wake()}};
+
+/* ---------- ẢNH CHỤP THẬT: chuỗi ảnh chụp quanh máy, ảnh đầu = mặt trước ---------- */
+$('t-photo').onclick=()=>{const p=S.photos[S.dev];if(p){p.forEach(i=>URL.revokeObjectURL(i));S.photos[S.dev]=null;ui();wake()}else $('files').click()};
+$('files').onchange=e=>{const f=[...e.target.files].filter(x=>x.type.startsWith('image/')).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));e.target.value='';if(!f.length)return;S.photos[S.dev]=f.map(x=>URL.createObjectURL(x));ui();wake()};
+function frame(){const a=((cur.a%360)+360)%360;$('deg').textContent=Math.round(a)%360+'°';$('ang').value=Math.round(a)%360;
+ const p=S.photos[S.dev];if(p){const u=p[Math.round(a/360*p.length)%p.length];if($('photo').src!==u)$('photo').src=u}}
+
+panel();ui();
+
+/* ---------- DỰNG 3D ---------- */
+function build(){
+const T=THREE,ren=new T.WebGLRenderer({canvas:V,antialias:true,alpha:true});
+ren.setPixelRatio(Math.min(2,devicePixelRatio));ren.outputEncoding=T.sRGBEncoding;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=.95;
+ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(26,1,1,400);
+{const e=new T.Scene();e.background=new T.Color(0x74767a);const p=(c,x,y,z,w,h)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:c,side:2}));m.material.color.multiplyScalar(3);m.position.set(x,y,z);m.lookAt(0,0,0);e.add(m)};
+ p(0xffffff,0,9,0,9,9);p(0xfff4e0,-9,3,5,4,8);p(0xffffff,8,3,-6,4,8);scene.environment=new T.PMREMGenerator(ren).fromScene(e,.04).texture}
+const sun=(x,y,z,i,s)=>{const l=new T.DirectionalLight(0xffffff,i);l.position.set(x,y,z);if(s){l.castShadow=true;l.shadow.mapSize.set(2048,2048);Object.assign(l.shadow.camera,{left:-26,right:26,top:26,bottom:-26,near:1,far:120});l.shadow.bias=-.0006;l.shadow.normalBias=.04}scene.add(l)};
+sun(-18,34,20,.75,true);sun(16,14,-26,.55);
+const floor=new T.Mesh(new T.PlaneGeometry(200,200),new T.ShadowMaterial({opacity:.32}));floor.rotation.x=-Math.PI/2;floor.position.y=-4.7;floor.receiveShadow=true;scene.add(floor);
+
+const mat=(c,r=.55,m=0,o={})=>new T.MeshStandardMaterial({color:new T.Color(c).convertSRGBToLinear(),roughness:r,metalness:m,envMapIntensity:.75,...o});
+const M={white:mat('#eceeec',.45),grey:mat('#c9cdcc',.6),lilac:mat('#b3b4c0',.6),lilac2:mat('#8f909d',.65),navy:mat('#34435a',.5),black:mat('#111416',.35),matte:mat('#1d2123',.8),metal:mat('#c9ced0',.3,.95),gold:mat('#d9ae4a',.3,.9),red:mat('#c8202f',.4),tan:mat('#9c8d7c',.6),data:mat('#ffc91f',.5,0,{emissive:new T.Color('#a87400').convertSRGBToLinear(),emissiveIntensity:.55}),cable:mat('#2a3032',.6),blue:mat('#58aef0',.35)};
+/* làm mượt pháp tuyến theo góc gãy để cạnh bo không lộ mặt phẳng */
+function smooth(g){if(g.index)g=g.toNonIndexed();const p=g.attributes.position,n=p.count,f=[],at=new Map(),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();
+ for(let i=0;i<n;i+=3){a.fromBufferAttribute(p,i);b.fromBufferAttribute(p,i+1).sub(a);c.fromBufferAttribute(p,i+2).sub(a);const w=b.clone().cross(c),l=w.length();const u=w.clone().divideScalar(l||1);f.push([w,u]);
+  for(let j=0;j<3;j++){const k=Math.round(p.getX(i+j)*500)+','+Math.round(p.getY(i+j)*500)+','+Math.round(p.getZ(i+j)*500);(at.get(k)||at.set(k,[]).get(k)).push(i+j)}}
+ const N=new Float32Array(n*3);for(const L of at.values())for(const i of L){const me=f[i/3|0][1];a.set(0,0,0);for(const j of L){const o=f[j/3|0];if(o[1].dot(me)>.76)a.add(o[0])}a.normalize();N.set([a.x,a.y,a.z],i*3)}
+ g.setAttribute('normal',new T.BufferAttribute(N,3));return g}
+const add=(g,geo,m,x=0,y=0,z=0)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o};
+const poly=(P,r)=>{const s=new T.Shape(),n=P.length;P.forEach((p,i)=>{const a=P[(i+n-1)%n],b=P[(i+1)%n],q=(t)=>{const d=Math.hypot(t[0]-p[0],t[1]-p[1]),k=Math.min(r,d/2)/d;return[p[0]+(t[0]-p[0])*k,p[1]+(t[1]-p[1])*k]},u=q(a),v=q(b);i?s.lineTo(...u):s.moveTo(...u);s.quadraticCurveTo(p[0],p[1],...v)});s.closePath();return s};
+const rr=(w,h,r)=>poly([[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]],r);
+const ext=(s,d,b=0,seg=4)=>{const g=new T.ExtrudeGeometry(s,{depth:Math.max(.001,d-2*b),bevelEnabled:b>0,bevelSize:b,bevelThickness:b,bevelSegments:seg,curveSegments:18});g.translate(0,0,-d/2+b);return smooth(g)};
+const box=(w,h,d,r=.2,b=.08)=>ext(rr(w-2*b,h-2*b,r),d,b);
+const flat=(s)=>new T.ShapeGeometry(s,18);
+const cyl=(r,d,n=32)=>{const g=new T.CylinderGeometry(r,r,d,n);g.rotateX(Math.PI/2);return g};
+const tex=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;return t};
+const decal=(g,w,h,t,x,y,z,glow)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),glow?new T.MeshBasicMaterial({map:t,toneMapped:false}):new T.MeshStandardMaterial({map:t,roughness:.6,transparent:true,polygonOffset:true,polygonOffsetFactor:-2}));m.position.set(x,y,z);g.add(m);return m};
+const dsh=(w,h)=>poly([[-w/2,-h/2],[w/2,-h/2],[w/2-h*.18,h/2],[-w/2+h*.18,h/2]],.17);
+
+/* connector D-sub, mặt hướng +z */
+function dsub(c,pins,isData){const g=new T.Group(),W=c.w+1.42,h=.84;
+ add(g,box(W,1.26,.12,.14,.03),M.metal,0,0,.03);
+ if(isData){const s=rr(W+.5,1.76,.3);s.holes.push(rr(W+.16,1.42,.2));add(g,ext(s,.1),M.data,0,0,.05).castShadow=false}
+ const sh=dsh(c.w+.1,h+.1);sh.holes.push(dsh(c.w,h));add(g,ext(sh,.6),M.metal,0,0,.3);
+ add(g,ext(dsh(c.w-.02,h-.02),.46),M.black,0,0,.25);
+ const k=240,t=tex(Math.round(c.w*k),Math.round(h*k),(x,w,H)=>{x.textAlign='center';x.textBaseline='middle';const hd=c.rows.length===3;
+  for(const q of layout(c)){const s=pins[q.n],px=w/2+q.x*k,py=H/2-q.y*k-(hd?6:12);x.fillStyle='#cfa348';x.beginPath();x.arc(px,py,hd?13:17,0,7);x.fill();x.fillStyle='#050607';x.beginPath();x.arc(px,py,hd?8:11,0,7);x.fill();
+   if(!c.blank){x.fillStyle=s?COL[s[0]]:'#8b979a';x.font=`600 ${hd?17:24}px Arial`;x.fillText(q.n,px,py+(hd?22:31))}}});
+ decal(g,c.w,h,t,0,0,.49);
+ for(const s of[-1,1]){add(g,cyl(.24,.5,6),M.metal,s*(c.w/2+.41),0,.3);add(g,cyl(.1,.52,16),M.black,s*(c.w/2+.41),0,.31)}
+ return g}
+/* đầu cáp + dây chạy xuống sàn */
+function plug(c,floorY,side){const g=new T.Group();add(g,box(c.w+1.5,1.5,3.4,.3,.12),M.data,0,0,2.5);add(g,ext(dsh(c.w-.06,.78),.5),M.metal,0,0,.7);
+ for(const s of[-1,1])add(g,cyl(.22,3.9,20),M.metal,s*(c.w/2+.41),0,2.55);add(g,cyl(.42,1.1),M.cable,0,0,4.6);
+ const P=[[0,0,4.8],[0,0,6.6],[side*.6,-1.6,8.4],[side*2.6,floorY+.35,10.6],[side*8,floorY+.3,12.4],[side*17,floorY+.3,11]].map(p=>new T.Vector3(...p));
+ add(g,new T.TubeGeometry(new T.CatmullRomCurve3(P),80,.28,14),M.cable);return g}
+function iec(g,x,y){add(g,box(2.7,2.1,.3,.35,.06),M.black,x,y,.1);add(g,flat(rr(2.15,1.55,.3)),mat('#030404',1),x,y,.26);for(const[a,b]of[[-.62,-.12],[0,.3],[.62,-.12]])add(g,box(.16,.46,.5,.02,.01),M.metal,x+a,y+b,.32)}
+function ground(g,x,y){add(g,cyl(.62,.3,6),M.metal,x,y,.14);add(g,cyl(.3,1),M.metal,x,y,.4)}
+const ports={m:{},n:{}},port=(d,k,g,x,y,z,down)=>{const o=new T.Object3D();o.position.set(x,y,z);g.add(o);ports[d][k]={o,down}};
+
+/* ===== RADICAL-7 + DOCK RDS ===== */
+const Rm=new T.Group();scene.add(Rm);let sat,plugM,hand;
+{const prof=poly([[9.4,-3],[9.4,2.9],[4,3.6],[-4.6,3.9],[-4.6,-3.7]],.7),g=ext(prof,26.6,.35);g.rotateY(Math.PI/2);add(Rm,g,M.white);
+ const seam=ext(poly([[9.42,-.03],[9.42,.03],[-4.6,.03],[-4.6,-.03]],.01),26.62,.35,1);seam.rotateY(Math.PI/2);add(Rm,seam,M.grey);
+ for(const x of[-8.6,8.6])for(const z of[-6.6,2.6])add(Rm,box(2.6,1.2,2.2,.3,.1),M.matte,x,-4.1,z);
+ const r=new T.Group();r.rotation.y=Math.PI;r.position.z=-9.76;Rm.add(r);
+ add(r,box(11.2,5.5,.08,.15,.02),M.white,-.1,0,.02);
+ for(const s of[1,-1])[[1.7,2.25],[3.3,1.78],[4.1,1.3]].forEach(([w,y])=>add(r,box(w,.24,.08,.1,.01),M.matte,-8.9,y*s,.02));
+ for(const s of[1,-1])for(const x of[-10.2,-7.6])add(r,box(1.35,.24,.08,.1,.01),M.matte,x,.72*s,.02);
+ /* tay xách bên phải khi nhìn từ sau */
+ add(r,box(6.4,6.1,.5,.5,.2),M.grey,10,0,.0);for(const s of[1,-1])add(r,box(4.6,1.75,.2,.3,.08),M.lilac2,9.6,1.55*s,.2);
+ const P=DEV.m.ports,ds=(k,x,y)=>{const o=dsub(P[k].conn,P[k].pins,P[k].data);o.position.set(x,y,.06);r.add(o);port('m',k,r,x,y,.5);return o};
+ ds('serial',-4.05,1.5);ds('analog',-.35,1.5);sat=ds('satshare',3.6,1.5);
+ ground(r,-1.5,-.75);port('m','ground',r,-1.5,-.75,.5,1);
+ add(r,box(5.5,2.6,.22,.15,.05),M.black,2.6,-1.25,.08);add(r,box(1.2,1.9,.12,.08,.03),M.matte,1.9,-1.25,.2);add(r,box(.45,1,.1,.05,.02),M.white,.55,-1.25,.2);iec(r,4.05,-1.25);port('m','power',r,2.6,-1.25,.5,1);
+ plugM=plug(D9,-6,-1);plugM.position.set(-4.05,1.5,.3);r.add(plugM);
+ /* dải đèn báo của dock */
+ add(Rm,box(2.9,7,4.4,.6,.3),M.white,-11.85,0,6.1);
+ [['#8fb83a',1.7],['#d8d8d8',.6],['#7da32f',-.5],['#58aef0',-1.6]].forEach(([c,y])=>{const m=add(Rm,box(.75,.3,.08,.12,.01),mat(c,.4),-12,y,8.32);m.rotation.z=-.7});
+ add(Rm,box(1.5,6.4,4,.5,.25),M.white,12.5,0,5.9);
+ /* máy cầm tay nằm ngang */
+ hand=new T.Group();hand.position.set(1,0,7.25);Rm.add(hand);
+ const body=(H,x0,x1,cut)=>{const K=H.map(([x,y])=>new T.Vector2(x,y-cut)).filter(p=>p.x>=x0&&p.x<=x1),s=new T.Shape();s.moveTo(K[0].x,-K[0].y);s.lineTo(K[0].x,K[0].y);s.splineThru(K.slice(1));const e=K[K.length-1];s.lineTo(e.x,-e.y);s.splineThru(K.slice(0,-1).reverse().map(p=>new T.Vector2(p.x,-p.y)));return s};
+ const H=[[-10.6,3.1],[-9,3.55],[-6.5,3.85],[-3.5,3.97],[-.5,3.92],[2.5,3.6],[5.2,3.12],[7.6,2.85],[10.6,2.75]];
+ add(hand,ext(body(H,-11,11,0),4.2,.48),M.white);
+ add(hand,ext(body(H,-9.2,8,.05),.2,.06),M.black,0,0,2.1);
+ const scr=tex(1000,600,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);const t=(s,X,Y,z,c,a='left')=>{x.fillStyle=c;x.font=`600 ${z}px Arial`;x.textAlign=a;x.fillText(s,X,Y)};t('ADULT',40,52,28,'#9fb0b3');t('MẪU',960,52,28,'#9fb0b3','right');
+  t('97',60,220,170,'#fff');t('%SpO₂',268,215,34,'#cfd8da');t('74',440,220,170,'#fff');t('PR bpm',646,215,34,'#cfd8da');t('4.0',800,220,92,'#fff');t('PI',800,262,32,'#cfd8da');
+  x.strokeStyle='#57b8ff';x.fillStyle='#1b6fae';x.lineWidth=6;x.beginPath();for(let i=0;i<=920;i+=4){const p=(i%115)/115,y=p<.22?Math.sin(p/.22*Math.PI/2):Math.exp(-(p-.22)*3.4)*(1+.18*Math.sin((p-.2)*16));x.lineTo(40+i,505-150*y+18)}x.stroke();x.lineTo(960,540);x.lineTo(40,540);x.fill()});
+ decal(hand,9.9,5.94,scr,-3.5,0,2.215,1);
+ add(hand,box(.5,3,.12,.2,.03),M.blue,2.6,0,2.2);for(const[y,c]of[[1.75,M.gold],[0,M.grey],[-1.75,M.grey]])add(hand,cyl(.42,.16),c,4.3,y,2.22);
+ for(let i=-2;i<3;i++)for(let j=-2;j<3;j++)add(hand,cyl(.07,.04,10),M.lilac2,6.4+i*.3,j*.36,2.21);
+ add(hand,box(1.5,3.2,1.1,.25,.1),M.red,9.5,0,2.35);add(hand,cyl(.75,1),M.red,9.5,0,3);
+ add(hand,new T.TubeGeometry(new T.CatmullRomCurve3([[9.5,0,3.2],[9.7,-.2,4.2],[10.6,-2,4.9],[11.4,-4.1,4.2],[13.5,-4.4,4.8],[17,-4.4,6.5]].map(p=>new T.Vector3(...p))),60,.22,12),M.white);
+ add(hand,box(1.1,2.5,.3,.4,.08),M.grey,-10.1,0,2.05);
+ const hb=new T.Group();hb.rotation.y=Math.PI;hb.position.z=-2.1;hand.add(hb);add(hb,box(.5,5,.1,.08,.02),M.black,8.1,0,.02);for(let i=-8;i<9;i++)add(hb,box(.22,.12,.06,.02,.01),M.gold,8.1,i*.27,.09);
+ add(hb,cyl(1.9,.08),M.grey,3.4,0,.02);add(hb,cyl(.32,.14),M.gold,3.4,0,.05);
+ port('m','sensor',hand,9.5,1,3.2)}
+
+/* ===== N-600X ===== */
+const Rn=new T.Group();scene.add(Rn);let plugN;
+{const L=-12.9,R=11.6,F=-8.3,B=8.3,c=.7;const top=()=>{const s=new T.Shape();s.moveTo(L+c,F);s.lineTo(R-c,F);s.quadraticCurveTo(R,F,R,F+c);s.lineTo(R,-3.2);s.absellipse(R,1.5,4.3,4.7,-Math.PI/2,Math.PI/2,true);s.lineTo(R,B-c);s.quadraticCurveTo(R,B,R-c,B);s.lineTo(L+c,B);s.quadraticCurveTo(L,B,L,B-c);s.lineTo(L,F+c);s.quadraticCurveTo(L,F,L+c,F);return s};
+ const bd=ext(top(),7.7,.32);bd.rotateX(-Math.PI/2);add(Rn,bd,M.lilac);
+ const sm=new T.ExtrudeGeometry(top(),{depth:.03,bevelEnabled:true,bevelSize:.332,bevelThickness:.01,bevelSegments:1,curveSegments:18});sm.rotateX(-Math.PI/2);add(Rn,sm,M.lilac2,0,0,0);
+ const h=new T.Shape();h.absellipse(11.1,1.5,2.2,5.2,-Math.PI/2,Math.PI/2,false);h.absellipse(11.1,1.5,.9,4.5,Math.PI/2,-Math.PI/2,true);const hg=ext(h,2.6,.25);hg.rotateX(-Math.PI/2);add(Rn,hg,M.lilac,0,-.4,0);
+ for(const x of[-9.5,7.5])for(const z of[-5.5,6])add(Rn,box(2.4,.9,1.8,.2,.1),M.matte,x,-4.2,z);
+ /* mặt trước */
+ const f=new T.Group();f.position.set(-.65,0,8.62);Rn.add(f);
+ add(f,box(20,7.5,.7,.35,.15),M.lilac,2.4,0,0);add(f,box(19.4,6.9,.1,.4,.03),M.navy,2.4,0,.36);
+ const lcd=tex(1200,340,(x,w,H)=>{x.fillStyle='#b9c9bf';x.fillRect(0,0,w,H);x.strokeStyle=x.fillStyle='#17221e';x.lineWidth=5;x.beginPath();for(let i=0;i<=700;i+=4){const p=(i%140)/140,y=p<.25?Math.sin(p/.25*Math.PI/2):Math.exp(-(p-.25)*3.2)*(1+.15*Math.sin((p-.2)*15));x.lineTo(20+i,245-175*y+10)}x.stroke();x.fillRect(745,0,4,275);x.fillRect(0,275,w,4);const t=(s,X,Y,z,a='left')=>{x.font=`600 ${z}px Arial`;x.textAlign=a;x.fillText(s,X,Y)};t('%SpO₂',775,60,40);t('98',1170,135,150,'right');t('BPM',775,200,40);t('72',1170,262,130,'right');['LIMITS','TREND','SETUP','LIGHT'].forEach((s,i)=>t(s,90+i*185,325,38,'center'));t('MẪU',1170,325,34,'right')});
+ decal(f,13.3,3.77,lcd,2.3,.15,.42,1);
+ for(let i=0;i<4;i++)add(f,box(1.6,.75,.22,.35,.05),M.tan,-3.1+i*2.6,-2.75,.42);
+ add(f,cyl(.62,.22),M.tan,-6.2,1.55,.42);for(const[y,c]of[[1.6,mat('#d27757',.5)],[-.05,M.tan],[-1.4,M.tan]])add(f,box(1.7,.95,.22,.42,.05),c,10.6,y,.42);
+ add(f,cyl(.14,.12),mat('#9fe3c0',.3),10.6,2.6,.42);for(let i=0;i<5;i++)add(f,cyl(.13,.1),mat('#dfe9e2',.3),-6.5,.4-i*.62,.42);
+ add(f,box(3.3,2.2,.2,.2,.05),M.lilac2,-10.1,2,.02);add(f,box(2.6,1.45,.1,.12,.02),M.black,-10.1,2,.12);add(f,box(1.7,.35,.3,.05,.02),M.gold,-10.1,2.3,.2);
+ for(let i=-4;i<5;i++)add(f,box(.16,2.4*Math.sqrt(1-(i/5)**2),.06,.06,.01),M.matte,-10.1+i*.3,-1.6,.02);
+ port('n','sensor',f,-10.1,2,.4);
+ /* mặt sau theo Hình 2 */
+ const r=new T.Group();r.rotation.y=Math.PI;r.position.set(-.65,0,-8.62);Rn.add(r);
+ add(r,box(19.9,6.7,.1,.15,.02),M.lilac2,.45,-.5,.0);add(r,box(9.6,6.3,.1,.1,.02),M.grey,.9,-.5,.06);
+ const arc=(a,b,s)=>add(r,new T.RingGeometry(a,b,20,1,s,1.1),M.matte,-6.7,-.5,.07);for(let i=0;i<4;i++){const s=i*Math.PI/2+.24;arc(1.5,1.85,s);arc(2.35,2.75,s)}
+ ground(r,-2.75,.75);port('n','ground',r,-2.75,.75,.5);
+ add(r,box(3.1,4.4,.24,.2,.05),M.black,2.2,-.75,.12);iec(r,2.2,.35);add(r,box(2.1,1.2,.2,.1,.04),M.matte,2.2,-1.95,.26);add(r,box(.8,.3,.1,.05,.02),M.grey,2.2,-1.95,.38);
+ port('n','power',r,2.2,.35,.6);port('n','fuse',r,2.2,-1.95,.5,1);
+ add(r,box(1.5,1,.2,.1,.04),M.matte,-2.9,-2.3,.14);add(r,box(.5,.6,.2,.05,.02),M.red,-2.75,-2.3,.26);port('n','volt',r,-2.9,-2.3,.4,1);
+ const P=DEV.n.ports.data,o=dsub(P.conn,P.pins,1);o.position.set(7.95,1.45,.08);r.add(o);port('n','data',r,7.95,1.45,.5);
+ for(let i=0;i<4;i++)add(r,box(.36,1.15,.06,.1,.01),M.matte,6.6+i*.95,-2.9,.08);
+ plugN=plug(D15,-6,1);plugN.position.set(7.95,1.45,.3);r.add(plugN)}
+
+/* ---------- NHÃN NỔI ---------- */
+const hots={};for(const d of['m','n'])for(const[k,v]of Object.entries(ports[d])){const p=DEV[d].ports[k],e=document.createElement('div');e.className='hot'+(p.data?' data':'');const L=v.down?46:-50;
+ e.innerHTML=`<i style="height:${Math.abs(L)}px;top:${Math.min(0,L)}px"></i><button style="top:${L}px"></button>`;const b=e.lastChild;b.setAttribute('aria-label',p.t);b.onclick=()=>goPort(k);$('pins').append(e);hots[d+k]={e,b,d,k,v,p}}
+const w=new T.Vector3(),nrm=new T.Vector3(),q=new T.Quaternion();
+place=(k,z=true)=>{if(!k||!z)return;const o=ports[S.dev][k].o;o.getWorldPosition(w);o.getWorldQuaternion(q);nrm.set(0,0,1).applyQuaternion(q);
+ Object.assign(to,{a:near((nrm.z<0?180:0)+(nrm.z<0?(w.x>0?-10:12):-12)),p:.16,r:k==='sensor'?.5:DEV[S.dev].ports[k].conn?.3:.4,x:w.x,y:w.y-.6,z:w.z*.8});wake()};
+let W=0,Hh=0,raf=0,last=0;
+function size(){const b=$('stage').getBoundingClientRect();W=b.width;Hh=b.height;ren.setSize(W,Hh,false);cam.aspect=W/Hh;cam.updateProjectionMatrix();wake()}
+function draw(){
+ Rm.visible=S.dev==='m';Rn.visible=!Rm.visible;sat.visible=!S.rds3;
+ for(const[p,x,y,g]of[[plugM,-4.05,1.5,'m'],[plugN,7.95,1.45,'n']]){p.visible=S.dev===g&&cur.plug>.01;p.position.z=.3+(1-cur.plug)*9}
+ hand.position.z=7.25+cur.und*9;
+ const t=Math.tan(cam.fov*Math.PI/360),fit=Math.max(19/(2*t)*1.05,36/(2*t*cam.aspect))+6,R=fit*cur.r,a=cur.a*Math.PI/180;
+ cam.position.set(cur.x+Math.sin(a)*Math.cos(cur.p)*R,cur.y+Math.sin(cur.p)*R,cur.z+Math.cos(a)*Math.cos(cur.p)*R);cam.position.y=Math.max(-3.8,cam.position.y);
+ /* chừa chỗ cho thước góc phía dưới */
+ cam.setViewOffset(W,Hh,0,Hh*.055,W,Hh);cam.lookAt(cur.x,cur.y,cur.z);ren.render(scene,cam);
+ for(const h of Object.values(hots)){let ok=h.d===S.dev&&!(h.k==='satshare'&&S.rds3);if(ok){h.v.o.getWorldPosition(w);h.v.o.getWorldQuaternion(q);nrm.set(0,0,1).applyQuaternion(q);ok=nrm.dot(cam.position.clone().sub(w).normalize())>.22;w.project(cam);const x=(w.x+1)/2*W,y=(1-w.y)/2*Hh;ok=ok&&x>10&&x<W-10&&y>60&&y<Hh-120;h.e.style.transform=`translate(${x}px,${y}px)`}
+  h.e.style.display=ok?'':'none';{const l=Math.round(Math.max(50,31/cur.r))*(h.v.down?.92:-1);h.b.style.top=l+'px';h.e.firstChild.style.cssText=`height:${Math.abs(l)*.5}px;top:${l<0?l:l*.5}px`}const on=h.k===S.port;h.e.classList.toggle('on',on);const s=on&&W>420?`${h.p.n}. ${h.p.t}`:String(h.p.n);if(h.b.textContent!==s)h.b.textContent=s;h.e.style.zIndex=on?2:1}
+ frame()}
+function tick(t){raf=0;const dt=Math.min(.05,(t-last)/1000||.016);last=t;if(S.auto)to.a+=dt*24;
+ const k=still?1:1-Math.exp(-dt*6);let go=S.auto;for(const i in cur){const d=to[i]-cur[i];if(Math.abs(d)>(i==='a'?.04:.0015)){cur[i]+=d*k;go=true}else cur[i]=to[i]}
+ draw();if(go)wake()}
+wake=()=>{if(!raf)raf=requestAnimationFrame(tick)};
+const ro=new ResizeObserver(size);ro.observe($('stage'));size();
+ready=true;say();cur.a=to.a=still?200:20;whole(200);
+if(!still)to.a=200;
+}
+try{if(!window.THREE)throw Error('three');build()}catch(e){console.error(e);$('msg').textContent='Trình duyệt không chạy được WebGL hoặc không tải được three.js. Sơ đồ chân bên cạnh vẫn dùng được, và bạn có thể nạp ảnh chụp thật.';wake=()=>{for(const i in cur)cur[i]=to[i];frame()}}
+}
+</script>
+</body>
+</html>
